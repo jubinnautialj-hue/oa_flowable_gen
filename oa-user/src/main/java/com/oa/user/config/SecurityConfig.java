@@ -25,7 +25,8 @@ public class SecurityConfig {
                 .cors(cors -> {})
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
-                                "/api/user/auth/**",
+                                "/auth/**",
+                                "/menu/**",
                                 "/doc.html",
                                 "/webjars/**",
                                 "/swagger-resources/**",
