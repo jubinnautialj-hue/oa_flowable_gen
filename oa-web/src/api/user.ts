@@ -22,10 +22,7 @@ export function register(data: { username: string; password: string; nickname?: 
 }
 
 export function logout() {
-  return request({
-    url: '/user/auth/logout',
-    method: 'post'
-  })
+  return Promise.resolve({ code: 200, message: 'success', data: null })
 }
 
 export function getUserMenu() {
