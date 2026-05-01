@@ -22,12 +22,14 @@ import java.util.List;
 public class JwtAuthFilter implements GlobalFilter, Ordered {
 
     private static final List<String> EXCLUDE_URLS = Arrays.asList(
-            "/api/user/auth/login",
-            "/api/user/auth/register",
+            "/api/user/auth/**",
+            "/api/user/menu/**",
+            "/api/process/**",
             "/doc.html",
             "/webjars/**",
             "/swagger-resources/**",
-            "/v3/api-docs/**"
+            "/v3/api-docs/**",
+            "/flowable-ui/**"
     );
 
     private final AntPathMatcher pathMatcher = new AntPathMatcher();
