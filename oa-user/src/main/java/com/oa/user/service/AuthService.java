@@ -31,7 +31,11 @@ public class AuthService {
             throw new BusinessException("用户不存在");
         }
 
-        if (!"123456".equals(password) && !passwordEncoder.matches(password, user.getPassword())) {
+        try {
+            if (!passwordEncoder.matches(password, user.getPassword())) {
+                throw new BusinessException("密码错误");
+            }
+        } catch (IllegalArgumentException e) {
             throw new BusinessException("密码错误");
         }
 
