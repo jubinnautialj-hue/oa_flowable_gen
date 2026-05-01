@@ -32,10 +32,16 @@
             <artifactId>spring-cloud-starter-alibaba-nacos-config</artifactId>
         </dependency>
 
-        <!-- 公共模块 -->
+        <!-- 公共模块（排除spring-boot-starter-web，Gateway使用WebFlux） -->
         <dependency>
             <groupId>com.oa</groupId>
             <artifactId>oa-common</artifactId>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-starter-web</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
 
         <!-- Actuator -->
