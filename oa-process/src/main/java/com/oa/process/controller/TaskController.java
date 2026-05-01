@@ -1,7 +1,7 @@
 package com.oa.process.controller;
 
 import com.oa.common.result.Result;
-import com.oa.process.service.TaskService;
+import com.oa.process.service.FlowableTaskService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -17,7 +17,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class TaskController {
 
-    private final TaskService taskService;
+    private final FlowableTaskService flowableTaskService;
 
     @Operation(summary = "获取待办任务")
     @GetMapping("/todo")
@@ -25,8 +25,8 @@ public class TaskController {
             @RequestHeader("X-User-Id") String userId,
             @RequestParam(required = false) Integer pageNum,
             @RequestParam(required = false) Integer pageSize) {
-        List<Map<String, Object>> list = taskService.getTodoTasks(userId, pageNum, pageSize);
-        long total = taskService.countTodoTasks(userId);
+        List<Map<String, Object>> list = flowableTaskService.getTodoTasks(userId, pageNum, pageSize);
+        long total = flowableTaskService.countTodoTasks(userId);
         Map<String, Object> result = new HashMap<>();
         result.put("list", list);
         result.put("total", total);
@@ -39,8 +39,8 @@ public class TaskController {
             @RequestHeader("X-User-Id") String userId,
             @RequestParam(required = false) Integer pageNum,
             @RequestParam(required = false) Integer pageSize) {
-        List<Map<String, Object>> list = taskService.getCandidateTasks(userId, pageNum, pageSize);
-        long total = taskService.countCandidateTasks(userId);
+        List<Map<String, Object>> list = flowableTaskService.getCandidateTasks(userId, pageNum, pageSize);
+        long total = flowableTaskService.countCandidateTasks(userId);
         Map<String, Object> result = new HashMap<>();
         result.put("list", list);
         result.put("total", total);
@@ -50,14 +50,14 @@ public class TaskController {
     @Operation(summary = "获取任务详情")
     @GetMapping("/{id}")
     public Result<Map<String, Object>> getById(@PathVariable String id) {
-        Map<String, Object> task = taskService.getById(id);
+        Map<String, Object> task = flowableTaskService.getById(id);
         return Result.success(task);
     }
 
     @Operation(summary = "认领任务")
     @PostMapping("/claim/{id}")
     public Result<Void> claim(@PathVariable String id, @RequestHeader("X-User-Id") String userId) {
-        taskService.claim(id, userId);
+        flowableTaskService.claim(id, userId);
         return Result.success();
     }
 
@@ -67,7 +67,7 @@ public class TaskController {
             @PathVariable String id,
             @RequestHeader("X-User-Id") String userId,
             @RequestBody(required = false) Map<String, Object> variables) {
-        taskService.complete(id, userId, variables);
+        flowableTaskService.complete(id, userId, variables);
         return Result.success();
     }
 
@@ -77,7 +77,7 @@ public class TaskController {
             @PathVariable String id,
             @RequestHeader("X-User-Id") String userId,
             @RequestParam String assignee) {
-        taskService.delegate(id, userId, assignee);
+        flowableTaskService.delegate(id, userId, assignee);
         return Result.success();
     }
 
@@ -87,7 +87,7 @@ public class TaskController {
             @PathVariable String id,
             @RequestHeader("X-User-Id") String userId,
             @RequestParam String assignee) {
-        taskService.transfer(id, userId, assignee);
+        flowableTaskService.transfer(id, userId, assignee);
         return Result.success();
     }
 }

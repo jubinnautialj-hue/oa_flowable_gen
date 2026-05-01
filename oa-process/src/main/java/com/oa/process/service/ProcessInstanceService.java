@@ -40,7 +40,7 @@ public class ProcessInstanceService {
 
     public List<Map<String, Object>> list(String starterId, Integer pageNum, Integer pageSize) {
         ProcessInstanceQuery query = runtimeService.createProcessInstanceQuery()
-                .orderByProcessInstanceStartTime().desc();
+                .orderByProcessInstanceId().desc();
 
         if (starterId != null) {
             query.variableValueEquals("starterId", starterId);
