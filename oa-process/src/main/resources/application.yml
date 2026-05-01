@@ -1,6 +1,8 @@
 spring:
+  config:
+    import: optional:nacos:
   application:
-    name: oa-gateway
+    name: oa-process
   cloud:
     nacos:
       discovery:
@@ -10,6 +12,8 @@ spring:
         server-addr: 127.0.0.1:8848
         group: OA_FLOWABLE
         file-extension: yaml
+        import-check:
+          enabled: false
         shared-configs:
           - data-id: oa-common.yaml
             group: OA_FLOWABLE
