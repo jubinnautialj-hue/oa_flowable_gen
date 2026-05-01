@@ -23,8 +23,6 @@ public class JwtAuthFilter implements GlobalFilter, Ordered {
 
     private static final List<String> EXCLUDE_URLS = Arrays.asList(
             "/api/user/auth/**",
-            "/api/user/menu/**",
-            "/api/process/**",
             "/doc.html",
             "/webjars/**",
             "/swagger-resources/**",
