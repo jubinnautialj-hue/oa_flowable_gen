@@ -2,7 +2,7 @@
   <el-container class="layout-container">
     <el-aside :width="isCollapse ? '64px' : '210px'" class="layout-aside">
       <div class="logo">
-        <img src="/vite.svg" alt="logo" />
+        <span class="logo-icon" v-show="isCollapse">OA</span>
         <span v-show="!isCollapse" class="logo-text">企业OA系统</span>
       </div>
       <el-menu
@@ -171,16 +171,17 @@ const handleCommand = async (command: string) => {
     height: 50px;
     display: flex;
     align-items: center;
+    justify-content: center;
     padding: 0 16px;
     background: #2b3a4a;
 
-    img {
-      width: 32px;
-      height: 32px;
+    .logo-icon {
+      font-size: 18px;
+      font-weight: 700;
+      color: #409eff;
     }
 
     .logo-text {
-      margin-left: 12px;
       font-size: 16px;
       font-weight: 600;
       color: #fff;
