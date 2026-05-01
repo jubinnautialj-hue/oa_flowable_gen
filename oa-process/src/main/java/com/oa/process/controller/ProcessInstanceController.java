@@ -14,7 +14,7 @@ import java.util.Map;
 
 @Tag(name = "流程实例接口")
 @RestController
-@RequestMapping("/api/process/instance")
+@RequestMapping("/instance")
 @RequiredArgsConstructor
 public class ProcessInstanceController {
 

@@ -13,7 +13,7 @@ import java.util.Map;
 
 @Tag(name = "任务接口")
 @RestController
-@RequestMapping("/api/process/task")
+@RequestMapping("/task")
 @RequiredArgsConstructor
 public class TaskController {
 

@@ -12,7 +12,7 @@ import java.util.List;
 
 @Tag(name = "菜单接口")
 @RestController
-@RequestMapping("/api/user/menu")
+@RequestMapping("/menu")
 @RequiredArgsConstructor
 public class MenuController {
 

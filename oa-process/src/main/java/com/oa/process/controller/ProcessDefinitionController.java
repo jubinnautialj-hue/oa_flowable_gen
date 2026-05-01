@@ -13,7 +13,7 @@ import java.util.Map;
 
 @Tag(name = "流程定义接口")
 @RestController
-@RequestMapping("/api/process/definition")
+@RequestMapping("/definition")
 @RequiredArgsConstructor
 public class ProcessDefinitionController {
 
