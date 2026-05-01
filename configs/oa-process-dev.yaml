@@ -1,0 +1,44 @@
+# 流程服务配置
+# Data ID: oa-process-dev.yaml
+# Group: OA_FLOWABLE
+
+server:
+  port: 8082
+
+spring:
+  application:
+    name: oa-process
+
+# Flowable配置
+flowable:
+  database-schema-update: true
+  idm:
+    enabled: true
+  common:
+    app:
+      idm-admin:
+        user: admin
+        password: test
+
+# Knife4j配置
+knife4j:
+  enable: true
+  setting:
+    language: zh_cn
+  openapi:
+    group:
+      default:
+        group-name: 流程服务
+        api-rule: package
+        api-rule-resources:
+          - com.oa.process.controller
+
+# 暴露监控端点
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  endpoint:
+    health:
+      show-details: always
