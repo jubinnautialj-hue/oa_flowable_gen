@@ -1,6 +1,6 @@
 spring:
   config:
-    import: optional:nacos:
+    import: optional:nacos
   application:
     name: oa-process
   cloud:
