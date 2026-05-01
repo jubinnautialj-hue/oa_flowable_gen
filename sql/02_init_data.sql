@@ -51,11 +51,11 @@ INSERT INTO sys_menu (id, parent_id, menu_name, menu_type, path, component, icon
 (10303, 103, '删除菜单', 'button', null, null, null, 3, 'system:menu:delete', 1, 0, 0);
 
 -- 初始化默认用户
--- 密码: 123456 (BCrypt加密)
+-- 密码: 123456 (BCrypt加密，由 PasswordGenerator 生成，长度 60 字符)
 INSERT INTO sys_user (id, username, password, nickname, email, phone, status, deleted) VALUES
-(1, 'admin', '$2a$10$N.zmdr9k7uOCQb376NoUnuTJ8iAt6Z5EHsM8lE9lBOsl7iAt6Z5E', '超级管理员', 'admin@oa.com', '13800138001', 1, 0),
-(2, 'user', '$2a$10$N.zmdr9k7uOCQb376NoUnuTJ8iAt6Z5EHsM8lE9lBOsl7iAt6Z5E', '普通用户', 'user@oa.com', '13800138002', 1, 0),
-(3, 'manager', '$2a$10$N.zmdr9k7uOCQb376NoUnuTJ8iAt6Z5EHsM8lE9lBOsl7iAt6Z5E', '部门经理', 'manager@oa.com', '13800138003', 1, 0);
+(1, 'admin', '$2a$10$xoCZJjJCPDqk7v.Ge0tzw.aU8XszK5XvdbR2ORBqUI1RxPy.vp3Ey', '超级管理员', 'admin@oa.com', '13800138001', 1, 0),
+(2, 'user', '$2a$10$xoCZJjJCPDqk7v.Ge0tzw.aU8XszK5XvdbR2ORBqUI1RxPy.vp3Ey', '普通用户', 'user@oa.com', '13800138002', 1, 0),
+(3, 'manager', '$2a$10$xoCZJjJCPDqk7v.Ge0tzw.aU8XszK5XvdbR2ORBqUI1RxPy.vp3Ey', '部门经理', 'manager@oa.com', '13800138003', 1, 0);
 
 -- 初始化用户角色关联
 INSERT INTO sys_user_role (user_id, role_id) VALUES
