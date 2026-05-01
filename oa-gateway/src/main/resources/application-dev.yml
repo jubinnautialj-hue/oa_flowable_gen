@@ -6,21 +6,21 @@ spring:
     gateway:
       routes:
         - id: oa-user
-          uri: lb://oa-user
+          uri: http://127.0.0.1:8081
           predicates:
             - Path=/api/user/**
           filters:
             - StripPrefix=2
 
         - id: oa-process
-          uri: lb://oa-process
+          uri: http://127.0.0.1:8082
           predicates:
             - Path=/api/process/**
           filters:
             - StripPrefix=2
 
         - id: flowable-ui
-          uri: lb://oa-process
+          uri: http://127.0.0.1:8082
           predicates:
             - Path=/flowable-ui/**
 
@@ -37,11 +37,6 @@ spring:
             allowed-headers: "*"
             allow-credentials: true
             max-age: 3600
-
-      discovery:
-        locator:
-          enabled: true
-          lower-case-service-id: true
 
 management:
   endpoints:
