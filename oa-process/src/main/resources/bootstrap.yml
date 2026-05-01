@@ -1,0 +1,18 @@
+spring:
+  application:
+    name: oa-process
+  cloud:
+    nacos:
+      discovery:
+        server-addr: 127.0.0.1:8848
+        group: OA_FLOWABLE
+      config:
+        server-addr: 127.0.0.1:8848
+        group: OA_FLOWABLE
+        file-extension: yaml
+        shared-configs:
+          - data-id: oa-common.yaml
+            group: OA_FLOWABLE
+            refresh: true
+  profiles:
+    active: dev
