@@ -1,0 +1,21 @@
+spring:
+  main:
+    web-application-type: reactive
+    allow-bean-definition-overriding: true
+  config:
+    import: optional:nacos
+  application:
+    name: oa-gateway
+  cloud:
+    nacos:
+      discovery:
+        server-addr: 127.0.0.1:8848
+        group: OA_FLOWABLE
+      config:
+        server-addr: 127.0.0.1:8848
+        group: OA_FLOWABLE
+        file-extension: yaml
+        import-check:
+          enabled: false
+  profiles:
+    active: dev

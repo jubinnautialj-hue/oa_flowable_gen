@@ -1,0 +1,53 @@
+server:
+  port: 8765
+
+spring:
+  cloud:
+    gateway:
+      routes:
+        - id: oa-user
+          uri: http://127.0.0.1:8081
+          predicates:
+            - Path=/api/user/**
+          filters:
+            - StripPrefix=2
+
+        - id: oa-process
+          uri: http://127.0.0.1:8082
+          predicates:
+            - Path=/api/process/**
+          filters:
+            - StripPrefix=2
+
+        - id: flowable-ui
+          uri: http://127.0.0.1:8082
+          predicates:
+            - Path=/flowable-ui/**
+
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowed-origin-patterns: "*"
+            allowed-methods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - OPTIONS
+            allowed-headers: "*"
+            allow-credentials: true
+            max-age: 3600
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  level:
+    com.oa: debug
+    org.flowable: debug
