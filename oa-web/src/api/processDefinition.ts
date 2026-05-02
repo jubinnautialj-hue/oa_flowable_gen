@@ -28,3 +28,18 @@ export function suspendProcessDefinition(id: string) {
     method: 'post'
   })
 }
+
+export function deployProcessDefinition(data: { name: string; bpmnXml: string }) {
+  return request({
+    url: '/api/process/definition/deploy',
+    method: 'post',
+    data
+  })
+}
+
+export function deleteDeployment(deploymentId: string) {
+  return request({
+    url: `/api/process/definition/deployment/${deploymentId}`,
+    method: 'delete'
+  })
+}

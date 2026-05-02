@@ -3,9 +3,11 @@ package com.oa.process.service;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.engine.RepositoryService;
+import org.flowable.engine.repository.Deployment;
 import org.flowable.engine.repository.ProcessDefinition;
 import org.flowable.engine.repository.ProcessDefinitionQuery;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.HashMap;
 import java.util.List;
@@ -18,6 +20,16 @@ import java.util.stream.Collectors;
 public class ProcessDefinitionService {
 
     private final RepositoryService repositoryService;
+
+    @Transactional
+    public Deployment deploy(String name, String bpmnXml) {
+        Deployment deployment = repositoryService.createDeployment()
+                .name(name)
+                .addString(name + ".bpmn20.xml", bpmnXml)
+                .deploy();
+        log.info("部署流程定义: name={}, deploymentId={}", name, deployment.getId());
+        return deployment;
+    }
 
     public List<Map<String, Object>> list(Integer pageNum, Integer pageSize) {
         ProcessDefinitionQuery query = repositoryService.createProcessDefinitionQuery()

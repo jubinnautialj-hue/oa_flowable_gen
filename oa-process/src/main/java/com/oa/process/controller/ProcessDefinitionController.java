@@ -1,10 +1,13 @@
 package com.oa.process.controller;
 
+import com.oa.common.exception.BusinessException;
 import com.oa.common.result.Result;
 import com.oa.process.service.ProcessDefinitionService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import org.flowable.engine.RepositoryService;
+import org.flowable.engine.repository.Deployment;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
@@ -18,6 +21,27 @@ import java.util.Map;
 public class ProcessDefinitionController {
 
     private final ProcessDefinitionService processDefinitionService;
+    private final RepositoryService repositoryService;
+
+    @Operation(summary = "部署流程定义")
+    @PostMapping("/deploy")
+    public Result<Map<String, Object>> deploy(@RequestBody Map<String, String> params) {
+        String name = params.get("name");
+        String bpmnXml = params.get("bpmnXml");
+        
+        if (name == null || name.trim().isEmpty()) {
+            throw new BusinessException("流程名称不能为空");
+        }
+        if (bpmnXml == null || bpmnXml.trim().isEmpty()) {
+            throw new BusinessException("流程定义内容不能为空");
+        }
+        
+        Deployment deployment = processDefinitionService.deploy(name, bpmnXml);
+        Map<String, Object> result = new HashMap<>();
+        result.put("deploymentId", deployment.getId());
+        result.put("name", deployment.getName());
+        return Result.success(result);
+    }
 
     @Operation(summary = "获取流程定义列表")
     @GetMapping("/list")
@@ -50,6 +74,13 @@ public class ProcessDefinitionController {
     @PostMapping("/suspend/{id}")
     public Result<Void> suspend(@PathVariable(name = "id") String id) {
         processDefinitionService.suspend(id);
+        return Result.success();
+    }
+
+    @Operation(summary = "删除部署")
+    @DeleteMapping("/deployment/{deploymentId}")
+    public Result<Void> deleteDeployment(@PathVariable(name = "deploymentId") String deploymentId) {
+        repositoryService.deleteDeployment(deploymentId, true);
         return Result.success();
     }
 }

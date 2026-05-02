@@ -6,7 +6,7 @@
           <span>流程定义</span>
           <el-button type="primary" size="small" @click="handleAdd">
             <el-icon><Plus /></el-icon>
-            新增流程
+            部署流程
           </el-button>
         </div>
       </template>
@@ -24,11 +24,12 @@
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="250">
+        <el-table-column label="操作" width="300">
           <template #default="{ row }">
             <el-button type="primary" link size="small" @click="handleStart(row)">启动</el-button>
             <el-button type="warning" link size="small" v-if="!row.suspended" @click="handleSuspend(row)">挂起</el-button>
             <el-button type="success" link size="small" v-else @click="handleActivate(row)">激活</el-button>
+            <el-button type="danger" link size="small" @click="handleDelete(row)">删除</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -62,6 +63,33 @@
         <el-button type="primary" @click="handleStartSubmit" :loading="submitLoading">确定</el-button>
       </template>
     </el-dialog>
+
+    <el-dialog v-model="deployDialogVisible" title="部署流程定义" width="800px">
+      <el-form ref="deployFormRef" :model="deployForm" :rules="deployRules" label-width="100px">
+        <el-form-item label="流程名称" prop="name">
+          <el-input v-model="deployForm.name" placeholder="请输入流程名称" />
+        </el-form-item>
+        <el-form-item label="示例模板">
+          <el-select v-model="deployForm.template" placeholder="选择示例模板" @change="handleTemplateChange" style="width: 100%">
+            <el-option label="请假申请流程" value="leave" />
+            <el-option label="采购申请流程" value="purchase" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="BPMN XML" prop="bpmnXml">
+          <el-input
+            v-model="deployForm.bpmnXml"
+            type="textarea"
+            :rows="15"
+            placeholder="请输入BPMN 2.0 XML内容，或选择上方示例模板"
+            style="font-family: monospace; font-size: 12px"
+          />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="deployDialogVisible = false">取消</el-button>
+        <el-button type="primary" @click="handleDeploySubmit" :loading="deployLoading">部署</el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -71,7 +99,9 @@ import { ElMessage, ElMessageBox, FormInstance, FormRules } from 'element-plus'
 import { 
   getProcessDefinitionList, 
   suspendProcessDefinition, 
-  activateProcessDefinition 
+  activateProcessDefinition,
+  deployProcessDefinition,
+  deleteDeployment
 } from '@/api/processDefinition'
 import { startProcessInstance } from '@/api/processInstance'
 
@@ -84,10 +114,94 @@ interface ProcessDefinition {
   suspended: boolean
 }
 
+const LEAVE_TEMPLATE = `<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+  xmlns:activiti="http://activiti.org/bpmn"
+  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+  xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC"
+  xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI"
+  typeLanguage="http://www.w3.org/2001/XMLSchema"
+  expressionLanguage="http://www.w3.org/1999/XPath"
+  targetNamespace="http://www.flowable.org/test">
+
+  <process id="leaveProcess" name="请假申请流程" isExecutable="true">
+    <startEvent id="startEvent1" name="开始" />
+    <sequenceFlow id="flow1" sourceRef="startEvent1" targetRef="applyTask" />
+    
+    <userTask id="applyTask" name="提交申请" activiti:assignee="${starterId}">
+      <documentation>员工提交请假申请</documentation>
+    </userTask>
+    <sequenceFlow id="flow2" sourceRef="applyTask" targetRef="deptGateway" />
+    
+    <exclusiveGateway id="deptGateway" name="部门经理审批" />
+    <sequenceFlow id="flow3" sourceRef="deptGateway" targetRef="deptApproveTask" />
+    
+    <userTask id="deptApproveTask" name="部门经理审批" activiti:assignee="manager">
+      <documentation>部门经理审批请假申请</documentation>
+    </userTask>
+    <sequenceFlow id="flow4" sourceRef="deptApproveTask" targetRef="hrGateway" />
+    
+    <exclusiveGateway id="hrGateway" name="HR审批" />
+    <sequenceFlow id="flow5" sourceRef="hrGateway" targetRef="hrApproveTask">
+      <conditionExpression xsi:type="tFormalExpression">${days > 3}</conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="flow6" sourceRef="hrGateway" targetRef="endEvent1">
+      <conditionExpression xsi:type="tFormalExpression">${days <= 3}</conditionExpression>
+    </sequenceFlow>
+    
+    <userTask id="hrApproveTask" name="HR审批" activiti:assignee="hr">
+      <documentation>HR审批超过3天的请假</documentation>
+    </userTask>
+    <sequenceFlow id="flow7" sourceRef="hrApproveTask" targetRef="endEvent1" />
+    
+    <endEvent id="endEvent1" name="结束" />
+  </process>
+</definitions>`
+
+const PURCHASE_TEMPLATE = `<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+  xmlns:activiti="http://activiti.org/bpmn"
+  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+  xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC"
+  xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI"
+  typeLanguage="http://www.w3.org/2001/XMLSchema"
+  expressionLanguage="http://www.w3.org/1999/XPath"
+  targetNamespace="http://www.flowable.org/test">
+
+  <process id="purchaseProcess" name="采购申请流程" isExecutable="true">
+    <startEvent id="startEvent1" name="开始" />
+    <sequenceFlow id="flow1" sourceRef="startEvent1" targetRef="applyTask" />
+    
+    <userTask id="applyTask" name="提交采购申请" activiti:assignee="${starterId}">
+      <documentation>员工提交采购申请</documentation>
+    </userTask>
+    <sequenceFlow id="flow2" sourceRef="applyTask" targetRef="managerApproveTask" />
+    
+    <userTask id="managerApproveTask" name="部门经理审批" activiti:assignee="manager">
+      <documentation>部门经理审批采购申请</documentation>
+    </userTask>
+    <sequenceFlow id="flow3" sourceRef="managerApproveTask" targetRef="financialApproveTask" />
+    
+    <userTask id="financialApproveTask" name="财务审批" activiti:assignee="finance">
+      <documentation>财务审批采购申请</documentation>
+    </userTask>
+    <sequenceFlow id="flow4" sourceRef="financialApproveTask" targetRef="endEvent1" />
+    
+    <endEvent id="endEvent1" name="结束" />
+  </process>
+</definitions>`
+
 const loading = ref(false)
 const submitLoading = ref(false)
+const deployLoading = ref(false)
 const startDialogVisible = ref(false)
+const deployDialogVisible = ref(false)
 const startFormRef = ref<FormInstance>()
+const deployFormRef = ref<FormInstance>()
 
 const tableData = ref<ProcessDefinition[]>([])
 
@@ -103,7 +217,17 @@ const startForm = reactive({
   businessKey: ''
 })
 
+const deployForm = reactive({
+  name: '',
+  template: '',
+  bpmnXml: ''
+})
+
 const startRules: FormRules = {}
+const deployRules: FormRules = {
+  name: [{ required: true, message: '请输入流程名称', trigger: 'blur' }],
+  bpmnXml: [{ required: true, message: '请输入BPMN XML内容', trigger: 'blur' }]
+}
 
 const fetchData = async () => {
   loading.value = true
@@ -121,8 +245,44 @@ const fetchData = async () => {
   }
 }
 
+const handleTemplateChange = (value: string) => {
+  if (value === 'leave') {
+    deployForm.name = '请假申请流程'
+    deployForm.bpmnXml = LEAVE_TEMPLATE
+  } else if (value === 'purchase') {
+    deployForm.name = '采购申请流程'
+    deployForm.bpmnXml = PURCHASE_TEMPLATE
+  }
+}
+
 const handleAdd = () => {
-  ElMessage.info('请通过Flowable Modeler设计并部署流程')
+  deployForm.name = ''
+  deployForm.template = ''
+  deployForm.bpmnXml = ''
+  deployDialogVisible.value = true
+}
+
+const handleDeploySubmit = async () => {
+  if (!deployFormRef.value) return
+  
+  await deployFormRef.value.validate(async (valid) => {
+    if (valid) {
+      deployLoading.value = true
+      try {
+        await deployProcessDefinition({
+          name: deployForm.name,
+          bpmnXml: deployForm.bpmnXml
+        })
+        ElMessage.success('部署成功')
+        deployDialogVisible.value = false
+        fetchData()
+      } catch (error) {
+        console.error('部署失败:', error)
+      } finally {
+        deployLoading.value = false
+      }
+    }
+  })
 }
 
 const handleStart = (row: ProcessDefinition) => {
@@ -177,6 +337,22 @@ const handleActivate = (row: ProcessDefinition) => {
       fetchData()
     } catch (error) {
       console.error('激活失败:', error)
+    }
+  }).catch(() => {})
+}
+
+const handleDelete = (row: ProcessDefinition) => {
+  ElMessageBox.confirm('确定要删除该流程定义吗？删除后无法恢复。', '提示', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning'
+  }).then(async () => {
+    try {
+      await deleteDeployment(row.deploymentId)
+      ElMessage.success('删除成功')
+      fetchData()
+    } catch (error) {
+      console.error('删除失败:', error)
     }
   }).catch(() => {})
 }

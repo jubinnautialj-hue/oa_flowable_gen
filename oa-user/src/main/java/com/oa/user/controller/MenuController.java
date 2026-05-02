@@ -31,4 +31,32 @@ public class MenuController {
         List<SysMenu> menus = menuService.getAllMenus();
         return Result.success(menus);
     }
+
+    @Operation(summary = "获取菜单详情")
+    @GetMapping("/{id}")
+    public Result<SysMenu> getById(@PathVariable(name = "id") Long id) {
+        SysMenu menu = menuService.getById(id);
+        return Result.success(menu);
+    }
+
+    @Operation(summary = "新增菜单")
+    @PostMapping
+    public Result<Void> add(@RequestBody SysMenu menu) {
+        menuService.add(menu);
+        return Result.success();
+    }
+
+    @Operation(summary = "更新菜单")
+    @PutMapping
+    public Result<Void> update(@RequestBody SysMenu menu) {
+        menuService.update(menu);
+        return Result.success();
+    }
+
+    @Operation(summary = "删除菜单")
+    @DeleteMapping("/{id}")
+    public Result<Void> delete(@PathVariable(name = "id") Long id) {
+        menuService.delete(id);
+        return Result.success();
+    }
 }
