@@ -1,0 +1,63 @@
+# Gateway网关服务配置
+# Data ID: oa-gateway-dev.yaml
+# Group: OA_FLOWABLE
+
+server:
+  port: 8888
+
+spring:
+  cloud:
+    gateway:
+      routes:
+        # 用户服务路由
+        - id: oa-user
+          uri: lb://oa-user
+          predicates:
+            - Path=/api/user/**
+          filters:
+            - StripPrefix=2
+
+        # 流程服务路由
+        - id: oa-process
+          uri: lb://oa-process
+          predicates:
+            - Path=/api/process/**
+          filters:
+            - StripPrefix=2
+
+        # Flowable UI路由
+        - id: flowable-ui
+          uri: lb://oa-process
+          predicates:
+            - Path=/flowable-ui/**
+
+      # 全局跨域配置
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowed-origin-patterns: "*"
+            allowed-methods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - OPTIONS
+            allowed-headers: "*"
+            allow-credentials: true
+            max-age: 3600
+
+      # 配置
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
+
+# 暴露监控端点
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  endpoint:
+    health:
+      show-details: always
