@@ -22,10 +22,10 @@ public class RoleController {
     @Operation(summary = "获取角色列表")
     @GetMapping("/list")
     public Result<Map<String, Object>> list(
-            @RequestParam(required = false) Integer pageNum,
-            @RequestParam(required = false) Integer pageSize,
-            @RequestParam(required = false) String roleName,
-            @RequestParam(required = false) Integer status) {
+            @RequestParam(required = false, name = "pageNum") Integer pageNum,
+            @RequestParam(required = false, name = "pageSize") Integer pageSize,
+            @RequestParam(required = false, name = "roleName") String roleName,
+            @RequestParam(required = false, name = "status") Integer status) {
         Map<String, Object> result = roleService.list(pageNum, pageSize, roleName, status);
         return Result.success(result);
     }
@@ -39,7 +39,7 @@ public class RoleController {
 
     @Operation(summary = "获取角色详情")
     @GetMapping("/{id}")
-    public Result<SysRole> getById(@PathVariable Long id) {
+    public Result<SysRole> getById(@PathVariable(name = "id") Long id) {
         SysRole role = roleService.getById(id);
         return Result.success(role);
     }
@@ -60,14 +60,14 @@ public class RoleController {
 
     @Operation(summary = "删除角色")
     @DeleteMapping("/{id}")
-    public Result<Void> delete(@PathVariable Long id) {
+    public Result<Void> delete(@PathVariable(name = "id") Long id) {
         roleService.delete(id);
         return Result.success();
     }
 
     @Operation(summary = "更新角色状态")
     @PutMapping("/status/{id}")
-    public Result<Void> updateStatus(@PathVariable Long id, @RequestParam Integer status) {
+    public Result<Void> updateStatus(@PathVariable(name = "id") Long id, @RequestParam(name = "status") Integer status) {
         roleService.updateStatus(id, status);
         return Result.success();
     }

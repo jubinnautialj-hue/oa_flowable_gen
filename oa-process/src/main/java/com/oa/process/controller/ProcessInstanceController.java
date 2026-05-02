@@ -23,8 +23,8 @@ public class ProcessInstanceController {
     @Operation(summary = "启动流程实例")
     @PostMapping("/start")
     public Result<Map<String, Object>> start(
-            @RequestParam String processDefinitionKey,
-            @RequestParam(required = false) String businessKey,
+            @RequestParam(name = "processDefinitionKey") String processDefinitionKey,
+            @RequestParam(required = false, name = "businessKey") String businessKey,
             @RequestHeader("X-User-Id") String userId,
             @RequestBody(required = false) Map<String, Object> variables) {
         ProcessInstance instance = processInstanceService.start(processDefinitionKey, businessKey, variables, userId);
@@ -40,8 +40,8 @@ public class ProcessInstanceController {
     @GetMapping("/list")
     public Result<Map<String, Object>> list(
             @RequestHeader(value = "X-User-Id", required = false) String userId,
-            @RequestParam(required = false) Integer pageNum,
-            @RequestParam(required = false) Integer pageSize) {
+            @RequestParam(required = false, name = "pageNum") Integer pageNum,
+            @RequestParam(required = false, name = "pageSize") Integer pageSize) {
         List<Map<String, Object>> list = processInstanceService.list(userId, pageNum, pageSize);
         long total = processInstanceService.count(userId);
         Map<String, Object> result = new HashMap<>();
@@ -52,14 +52,14 @@ public class ProcessInstanceController {
 
     @Operation(summary = "获取流程实例详情")
     @GetMapping("/{id}")
-    public Result<Map<String, Object>> getById(@PathVariable String id) {
+    public Result<Map<String, Object>> getById(@PathVariable(name = "id") String id) {
         Map<String, Object> instance = processInstanceService.getById(id);
         return Result.success(instance);
     }
 
     @Operation(summary = "删除流程实例")
     @DeleteMapping("/{id}")
-    public Result<Void> delete(@PathVariable String id, @RequestParam(required = false) String reason) {
+    public Result<Void> delete(@PathVariable(name = "id") String id, @RequestParam(required = false, name = "reason") String reason) {
         processInstanceService.delete(id, reason != null ? reason : "手动删除");
         return Result.success();
     }

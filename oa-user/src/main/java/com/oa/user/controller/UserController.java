@@ -23,18 +23,18 @@ public class UserController {
     @Operation(summary = "获取用户列表")
     @GetMapping("/list")
     public Result<Map<String, Object>> list(
-            @RequestParam(required = false) Integer pageNum,
-            @RequestParam(required = false) Integer pageSize,
-            @RequestParam(required = false) String username,
-            @RequestParam(required = false) String nickname,
-            @RequestParam(required = false) Integer status) {
+            @RequestParam(required = false, name = "pageNum") Integer pageNum,
+            @RequestParam(required = false, name = "pageSize") Integer pageSize,
+            @RequestParam(required = false, name = "username") String username,
+            @RequestParam(required = false, name = "nickname") String nickname,
+            @RequestParam(required = false, name = "status") Integer status) {
         Map<String, Object> result = userService.list(pageNum, pageSize, username, nickname, status);
         return Result.success(result);
     }
 
     @Operation(summary = "获取用户详情")
     @GetMapping("/{id}")
-    public Result<SysUser> getById(@PathVariable Long id) {
+    public Result<SysUser> getById(@PathVariable(name = "id") Long id) {
         SysUser user = userService.getById(id);
         return Result.success(user);
     }
@@ -72,14 +72,14 @@ public class UserController {
 
     @Operation(summary = "删除用户")
     @DeleteMapping("/{id}")
-    public Result<Void> delete(@PathVariable Long id) {
+    public Result<Void> delete(@PathVariable(name = "id") Long id) {
         userService.delete(id);
         return Result.success();
     }
 
     @Operation(summary = "更新用户状态")
     @PutMapping("/status/{id}")
-    public Result<Void> updateStatus(@PathVariable Long id, @RequestParam Integer status) {
+    public Result<Void> updateStatus(@PathVariable(name = "id") Long id, @RequestParam(name = "status") Integer status) {
         userService.updateStatus(id, status);
         return Result.success();
     }
@@ -88,22 +88,22 @@ public class UserController {
     @PutMapping("/password")
     public Result<Void> updatePassword(
             @RequestHeader("X-User-Id") Long userId,
-            @RequestParam String oldPassword,
-            @RequestParam String newPassword) {
+            @RequestParam(name = "oldPassword") String oldPassword,
+            @RequestParam(name = "newPassword") String newPassword) {
         userService.updatePassword(userId, oldPassword, newPassword);
         return Result.success();
     }
 
     @Operation(summary = "重置用户密码")
     @PutMapping("/reset-password/{id}")
-    public Result<Void> resetPassword(@PathVariable Long id) {
+    public Result<Void> resetPassword(@PathVariable(name = "id") Long id) {
         userService.resetPassword(id);
         return Result.success();
     }
 
     @Operation(summary = "获取用户角色列表")
     @GetMapping("/roles/{userId}")
-    public Result<List<SysRole>> getUserRoles(@PathVariable Long userId) {
+    public Result<List<SysRole>> getUserRoles(@PathVariable(name = "userId") Long userId) {
         List<SysRole> roles = userService.getUserRoles(userId);
         return Result.success(roles);
     }

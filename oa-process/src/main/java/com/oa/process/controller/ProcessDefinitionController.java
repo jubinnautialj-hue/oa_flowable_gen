@@ -22,8 +22,8 @@ public class ProcessDefinitionController {
     @Operation(summary = "获取流程定义列表")
     @GetMapping("/list")
     public Result<Map<String, Object>> list(
-            @RequestParam(required = false) Integer pageNum,
-            @RequestParam(required = false) Integer pageSize) {
+            @RequestParam(required = false, name = "pageNum") Integer pageNum,
+            @RequestParam(required = false, name = "pageSize") Integer pageSize) {
         List<Map<String, Object>> list = processDefinitionService.list(pageNum, pageSize);
         long total = processDefinitionService.count();
         Map<String, Object> result = new HashMap<>();
@@ -34,21 +34,21 @@ public class ProcessDefinitionController {
 
     @Operation(summary = "获取流程定义详情")
     @GetMapping("/{id}")
-    public Result<Map<String, Object>> getById(@PathVariable String id) {
+    public Result<Map<String, Object>> getById(@PathVariable(name = "id") String id) {
         Map<String, Object> definition = processDefinitionService.getById(id);
         return Result.success(definition);
     }
 
     @Operation(summary = "激活流程定义")
     @PostMapping("/activate/{id}")
-    public Result<Void> activate(@PathVariable String id) {
+    public Result<Void> activate(@PathVariable(name = "id") String id) {
         processDefinitionService.activate(id);
         return Result.success();
     }
 
     @Operation(summary = "挂起流程定义")
     @PostMapping("/suspend/{id}")
-    public Result<Void> suspend(@PathVariable String id) {
+    public Result<Void> suspend(@PathVariable(name = "id") String id) {
         processDefinitionService.suspend(id);
         return Result.success();
     }

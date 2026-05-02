@@ -23,8 +23,8 @@ public class TaskController {
     @GetMapping("/todo")
     public Result<Map<String, Object>> getTodoTasks(
             @RequestHeader("X-User-Id") String userId,
-            @RequestParam(required = false) Integer pageNum,
-            @RequestParam(required = false) Integer pageSize) {
+            @RequestParam(required = false, name = "pageNum") Integer pageNum,
+            @RequestParam(required = false, name = "pageSize") Integer pageSize) {
         List<Map<String, Object>> list = flowableTaskService.getTodoTasks(userId, pageNum, pageSize);
         long total = flowableTaskService.countTodoTasks(userId);
         Map<String, Object> result = new HashMap<>();
@@ -37,8 +37,8 @@ public class TaskController {
     @GetMapping("/candidate")
     public Result<Map<String, Object>> getCandidateTasks(
             @RequestHeader("X-User-Id") String userId,
-            @RequestParam(required = false) Integer pageNum,
-            @RequestParam(required = false) Integer pageSize) {
+            @RequestParam(required = false, name = "pageNum") Integer pageNum,
+            @RequestParam(required = false, name = "pageSize") Integer pageSize) {
         List<Map<String, Object>> list = flowableTaskService.getCandidateTasks(userId, pageNum, pageSize);
         long total = flowableTaskService.countCandidateTasks(userId);
         Map<String, Object> result = new HashMap<>();
@@ -49,14 +49,14 @@ public class TaskController {
 
     @Operation(summary = "获取任务详情")
     @GetMapping("/{id}")
-    public Result<Map<String, Object>> getById(@PathVariable String id) {
+    public Result<Map<String, Object>> getById(@PathVariable(name = "id") String id) {
         Map<String, Object> task = flowableTaskService.getById(id);
         return Result.success(task);
     }
 
     @Operation(summary = "认领任务")
     @PostMapping("/claim/{id}")
-    public Result<Void> claim(@PathVariable String id, @RequestHeader("X-User-Id") String userId) {
+    public Result<Void> claim(@PathVariable(name = "id") String id, @RequestHeader("X-User-Id") String userId) {
         flowableTaskService.claim(id, userId);
         return Result.success();
     }
@@ -64,7 +64,7 @@ public class TaskController {
     @Operation(summary = "完成任务")
     @PostMapping("/complete/{id}")
     public Result<Void> complete(
-            @PathVariable String id,
+            @PathVariable(name = "id") String id,
             @RequestHeader("X-User-Id") String userId,
             @RequestBody(required = false) Map<String, Object> variables) {
         flowableTaskService.complete(id, userId, variables);
@@ -74,9 +74,9 @@ public class TaskController {
     @Operation(summary = "委派任务")
     @PostMapping("/delegate/{id}")
     public Result<Void> delegate(
-            @PathVariable String id,
+            @PathVariable(name = "id") String id,
             @RequestHeader("X-User-Id") String userId,
-            @RequestParam String assignee) {
+            @RequestParam(name = "assignee") String assignee) {
         flowableTaskService.delegate(id, userId, assignee);
         return Result.success();
     }
@@ -84,9 +84,9 @@ public class TaskController {
     @Operation(summary = "转办任务")
     @PostMapping("/transfer/{id}")
     public Result<Void> transfer(
-            @PathVariable String id,
+            @PathVariable(name = "id") String id,
             @RequestHeader("X-User-Id") String userId,
-            @RequestParam String assignee) {
+            @RequestParam(name = "assignee") String assignee) {
         flowableTaskService.transfer(id, userId, assignee);
         return Result.success();
     }
