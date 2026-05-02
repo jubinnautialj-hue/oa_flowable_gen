@@ -1,0 +1,33 @@
+# 用户服务配置
+# Data ID: oa-user-dev.yaml
+# Group: OA_FLOWABLE
+
+server:
+  port: 8081
+
+spring:
+  application:
+    name: oa-user
+
+# Knife4j配置
+knife4j:
+  enable: true
+  setting:
+    language: zh_cn
+  openapi:
+    group:
+      default:
+        group-name: 用户服务
+        api-rule: package
+        api-rule-resources:
+          - com.oa.user.controller
+
+# 暴露监控端点
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  endpoint:
+    health:
+      show-details: always
