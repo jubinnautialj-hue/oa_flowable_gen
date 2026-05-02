@@ -1,0 +1,74 @@
+package com.oa.user.controller;
+
+import com.oa.common.result.Result;
+import com.oa.user.entity.SysRole;
+import com.oa.user.service.RoleService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Map;
+
+@Tag(name = "角色管理接口")
+@RestController
+@RequestMapping("/role")
+@RequiredArgsConstructor
+public class RoleController {
+
+    private final RoleService roleService;
+
+    @Operation(summary = "获取角色列表")
+    @GetMapping("/list")
+    public Result<Map<String, Object>> list(
+            @RequestParam(required = false) Integer pageNum,
+            @RequestParam(required = false) Integer pageSize,
+            @RequestParam(required = false) String roleName,
+            @RequestParam(required = false) Integer status) {
+        Map<String, Object> result = roleService.list(pageNum, pageSize, roleName, status);
+        return Result.success(result);
+    }
+
+    @Operation(summary = "获取所有角色")
+    @GetMapping("/all")
+    public Result<List<SysRole>> listAll() {
+        List<SysRole> roles = roleService.listAll();
+        return Result.success(roles);
+    }
+
+    @Operation(summary = "获取角色详情")
+    @GetMapping("/{id}")
+    public Result<SysRole> getById(@PathVariable Long id) {
+        SysRole role = roleService.getById(id);
+        return Result.success(role);
+    }
+
+    @Operation(summary = "新增角色")
+    @PostMapping
+    public Result<Void> add(@RequestBody SysRole role) {
+        roleService.add(role);
+        return Result.success();
+    }
+
+    @Operation(summary = "更新角色")
+    @PutMapping
+    public Result<Void> update(@RequestBody SysRole role) {
+        roleService.update(role);
+        return Result.success();
+    }
+
+    @Operation(summary = "删除角色")
+    @DeleteMapping("/{id}")
+    public Result<Void> delete(@PathVariable Long id) {
+        roleService.delete(id);
+        return Result.success();
+    }
+
+    @Operation(summary = "更新角色状态")
+    @PutMapping("/status/{id}")
+    public Result<Void> updateStatus(@PathVariable Long id, @RequestParam Integer status) {
+        roleService.updateStatus(id, status);
+        return Result.success();
+    }
+}
