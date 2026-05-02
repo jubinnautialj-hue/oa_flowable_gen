@@ -3,7 +3,7 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { getToken, getUserId } from '@/utils/auth'
 
 const service: AxiosInstance = axios.create({
-  baseURL: '/api',
+  baseURL: '',
   timeout: 30000
 })
 
