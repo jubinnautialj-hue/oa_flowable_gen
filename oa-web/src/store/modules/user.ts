@@ -31,6 +31,31 @@ interface UserState {
   dynamicRoutes: RouteRecordRaw[]
 }
 
+const getComponent = (componentPath: string) => {
+  if (!componentPath) {
+    return () => import('@/views/error/404.vue')
+  }
+  
+  let path = componentPath
+  if (path.startsWith('/')) {
+    path = path.substring(1)
+  }
+  
+  const possiblePaths = [
+    `/src/views/${path}.vue`,
+    `/src/views/${path}/index.vue`
+  ]
+  
+  for (const p of possiblePaths) {
+    if (modules[p]) {
+      return modules[p]
+    }
+  }
+  
+  console.warn(`Component not found: ${componentPath}, tried paths:`, possiblePaths)
+  return () => import('@/views/error/404.vue')
+}
+
 export const useUserStore = defineStore('user', {
   state: (): UserState => ({
     token: getToken() || '',
@@ -110,8 +135,7 @@ export const useUserStore = defineStore('user', {
               route.redirect = item.children && item.children.length > 0 ? item.children[0].path : undefined
               route.children = item.children ? filterRoutes(item.children) : []
             } else if (item.menuType === 'menu') {
-              const componentPath = `../views/${item.component}.vue`
-              route.component = modules[`/src/views/${item.component}.vue`]
+              route.component = getComponent(item.component)
             }
 
             return route
@@ -134,6 +158,12 @@ export const useUserStore = defineStore('user', {
       }
 
       routeList.push(mainRoute)
+      routeList.push({
+        path: '/404',
+        name: 'NotFound',
+        component: () => import('@/views/error/404.vue'),
+        meta: { title: '404', hidden: true }
+      })
       routeList.push({
         path: '/:pathMatch(.*)*',
         redirect: '/404'
