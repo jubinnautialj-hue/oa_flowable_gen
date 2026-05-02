@@ -148,10 +148,10 @@ const handleCommand = async (command: string) => {
         .catch(() => {})
       break
     case 'profile':
-      // TODO: 跳转到个人中心
+      router.push('/system/profile')
       break
     case 'changePassword':
-      // TODO: 修改密码
+      router.push('/system/profile?tab=password')
       break
   }
 }

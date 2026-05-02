@@ -1,6 +1,6 @@
 import axios, { AxiosInstance, AxiosRequestConfig, AxiosResponse, InternalAxiosRequestConfig } from 'axios'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { getToken } from '@/utils/auth'
+import { getToken, getUserId } from '@/utils/auth'
 
 const service: AxiosInstance = axios.create({
   baseURL: '/api',
@@ -12,6 +12,10 @@ service.interceptors.request.use(
     const token = getToken()
     if (token) {
       config.headers.Authorization = `Bearer ${token}`
+    }
+    const userId = getUserId()
+    if (userId) {
+      config.headers['X-User-Id'] = userId
     }
     return config
   },

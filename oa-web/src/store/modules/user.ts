@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { RouteRecordRaw } from 'vue-router'
 import { login, logout, getUserMenu } from '@/api/user'
-import { getToken, setToken, removeToken } from '@/utils/auth'
+import { getToken, setToken, removeToken, getUserId, setUserId, removeUserId } from '@/utils/auth'
 
 const modules = import.meta.glob('@/views/**/*.vue')
 
@@ -34,7 +34,7 @@ interface UserState {
 export const useUserStore = defineStore('user', {
   state: (): UserState => ({
     token: getToken() || '',
-    userId: null,
+    userId: getUserId(),
     username: '',
     nickname: '',
     avatar: '',
@@ -55,6 +55,7 @@ export const useUserStore = defineStore('user', {
       this.avatar = avatar || ''
       this.roles = roles || []
       setToken(token)
+      setUserId(String(userId))
       return res
     },
 
@@ -83,6 +84,7 @@ export const useUserStore = defineStore('user', {
       this.menus = []
       this.dynamicRoutes = []
       removeToken()
+      removeUserId()
     },
 
     generateRoutes(menus: MenuItem[]): RouteRecordRaw[] {
@@ -105,7 +107,6 @@ export const useUserStore = defineStore('user', {
             }
 
             if (item.menuType === 'catalog') {
-              route.component = layout
               route.redirect = item.children && item.children.length > 0 ? item.children[0].path : undefined
               route.children = item.children ? filterRoutes(item.children) : []
             } else if (item.menuType === 'menu') {
@@ -121,7 +122,15 @@ export const useUserStore = defineStore('user', {
         path: '/',
         component: layout,
         redirect: '/workbench',
-        children: filterRoutes(menus)
+        children: [
+          ...filterRoutes(menus),
+          {
+            path: '/system/profile',
+            name: 'Profile',
+            component: () => import('@/views/system/profile/index.vue'),
+            meta: { title: '个人中心', hidden: true }
+          }
+        ]
       }
 
       routeList.push(mainRoute)
