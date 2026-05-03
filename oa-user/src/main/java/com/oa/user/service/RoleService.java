@@ -5,9 +5,11 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.oa.common.exception.BusinessException;
 import com.oa.user.entity.SysRole;
 import com.oa.user.mapper.SysRoleMapper;
+import com.oa.user.mapper.SysRoleMenuMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
 import java.util.HashMap;
@@ -19,6 +21,7 @@ import java.util.Map;
 public class RoleService {
 
     private final SysRoleMapper sysRoleMapper;
+    private final SysRoleMenuMapper sysRoleMenuMapper;
 
     public Map<String, Object> list(Integer pageNum, Integer pageSize, String roleName, Integer status) {
         Page<SysRole> page = new Page<>(pageNum != null ? pageNum : 1, pageSize != null ? pageSize : 10);
@@ -102,5 +105,17 @@ public class RoleService {
         role.setId(id);
         role.setStatus(status);
         sysRoleMapper.updateById(role);
+    }
+
+    public List<Long> getRoleMenuIds(Long roleId) {
+        return sysRoleMapper.selectMenuIdsByRoleId(roleId);
+    }
+
+    @Transactional
+    public void saveRoleMenus(Long roleId, List<Long> menuIds) {
+        sysRoleMenuMapper.deleteByRoleId(roleId);
+        if (!CollectionUtils.isEmpty(menuIds)) {
+            sysRoleMenuMapper.insertBatch(roleId, menuIds);
+        }
     }
 }

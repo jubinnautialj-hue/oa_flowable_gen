@@ -7,10 +7,12 @@ import com.oa.user.entity.SysRole;
 import com.oa.user.entity.SysUser;
 import com.oa.user.mapper.SysRoleMapper;
 import com.oa.user.mapper.SysUserMapper;
+import com.oa.user.mapper.SysUserRoleMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
 import java.util.HashMap;
@@ -23,6 +25,7 @@ public class UserService {
 
     private final SysUserMapper sysUserMapper;
     private final SysRoleMapper sysRoleMapper;
+    private final SysUserRoleMapper sysUserRoleMapper;
     private final PasswordEncoder passwordEncoder;
 
     public Map<String, Object> list(Integer pageNum, Integer pageSize, String username, String nickname, Integer status) {
@@ -76,6 +79,10 @@ public class UserService {
         user.setDeleted(0);
         
         sysUserMapper.insert(user);
+        
+        if (!CollectionUtils.isEmpty(user.getRoleIds())) {
+            sysUserRoleMapper.insertBatch(user.getId(), user.getRoleIds());
+        }
     }
 
     @Transactional
@@ -97,6 +104,11 @@ public class UserService {
         }
         
         sysUserMapper.updateById(user);
+        
+        sysUserRoleMapper.deleteByUserId(user.getId());
+        if (!CollectionUtils.isEmpty(user.getRoleIds())) {
+            sysUserRoleMapper.insertBatch(user.getId(), user.getRoleIds());
+        }
     }
 
     @Transactional

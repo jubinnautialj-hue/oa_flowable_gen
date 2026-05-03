@@ -8,6 +8,7 @@ export interface Role {
   status?: number
   createTime?: string
   updateTime?: string
+  menuIds?: number[]
 }
 
 export function getRoleList(params?: {
@@ -65,5 +66,20 @@ export function updateRoleStatus(id: number, status: number) {
     url: `/api/user/role/status/${id}`,
     method: 'put',
     params: { status }
+  })
+}
+
+export function getRoleMenuIds(roleId: number) {
+  return request({
+    url: `/api/user/role/menu-ids/${roleId}`,
+    method: 'get'
+  })
+}
+
+export function saveRoleMenus(roleId: number, menuIds: number[]) {
+  return request({
+    url: `/api/user/role/menus/${roleId}`,
+    method: 'post',
+    data: menuIds
   })
 }

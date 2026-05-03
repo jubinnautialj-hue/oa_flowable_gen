@@ -81,6 +81,16 @@
         <el-form-item label="确认密码" prop="confirmPassword" v-if="!isEdit">
           <el-input v-model="form.confirmPassword" type="password" placeholder="请确认密码" show-password />
         </el-form-item>
+        <el-form-item label="角色" prop="roleIds">
+          <el-select v-model="form.roleIds" multiple placeholder="请选择角色" style="width: 100%">
+            <el-option
+              v-for="role in allRoles"
+              :key="role.id"
+              :label="role.roleName"
+              :value="role.id"
+            />
+          </el-select>
+        </el-form-item>
         <el-form-item label="邮箱" prop="email">
           <el-input v-model="form.email" placeholder="请输入邮箱" />
         </el-form-item>
@@ -126,8 +136,10 @@ import {
   updateUser, 
   deleteUser, 
   updateUserStatus,
-  resetUserPassword
+  resetUserPassword,
+  getUserRoles
 } from '@/api/user'
+import { getAllRoles } from '@/api/role'
 
 interface User {
   id?: number
@@ -140,6 +152,12 @@ interface User {
   createTime?: string
 }
 
+interface Role {
+  id?: number
+  roleName: string
+  roleCode: string
+}
+
 const loading = ref(false)
 const submitLoading = ref(false)
 const dialogVisible = ref(false)
@@ -150,6 +168,7 @@ const formRef = ref<FormInstance>()
 const passwordFormRef = ref<FormInstance>()
 
 const tableData = ref<User[]>([])
+const allRoles = ref<Role[]>([])
 
 const searchForm = reactive({
   username: '',
@@ -169,6 +188,7 @@ const form = reactive({
   nickname: '',
   password: '',
   confirmPassword: '',
+  roleIds: [] as number[],
   email: '',
   phone: '',
   status: 1
@@ -279,7 +299,7 @@ const handleAdd = () => {
   dialogVisible.value = true
 }
 
-const handleEdit = (row: User) => {
+const handleEdit = async (row: User) => {
   isEdit.value = true
   dialogTitle.value = '编辑用户'
   form.id = row.id
@@ -290,6 +310,15 @@ const handleEdit = (row: User) => {
   form.email = row.email || ''
   form.phone = row.phone || ''
   form.status = row.status
+  
+  try {
+    const res = await getUserRoles(row.id!)
+    form.roleIds = res.data?.map((role: Role) => role.id) || []
+  } catch (error) {
+    console.error('获取用户角色失败:', error)
+    form.roleIds = []
+  }
+  
   dialogVisible.value = true
 }
 
@@ -299,6 +328,7 @@ const resetForm = () => {
   form.nickname = ''
   form.password = ''
   form.confirmPassword = ''
+  form.roleIds = []
   form.email = ''
   form.phone = ''
   form.status = 1
@@ -318,7 +348,8 @@ const handleSubmit = async () => {
             nickname: form.nickname,
             email: form.email,
             phone: form.phone,
-            status: form.status
+            status: form.status,
+            roleIds: form.roleIds
           })
           ElMessage.success('更新成功')
         } else {
@@ -328,7 +359,8 @@ const handleSubmit = async () => {
             password: form.password,
             email: form.email,
             phone: form.phone,
-            status: form.status
+            status: form.status,
+            roleIds: form.roleIds
           })
           ElMessage.success('新增成功')
         }
@@ -396,8 +428,18 @@ const handleResetPasswordSubmit = async () => {
   })
 }
 
+const fetchAllRoles = async () => {
+  try {
+    const res = await getAllRoles()
+    allRoles.value = res.data || []
+  } catch (error) {
+    console.error('获取角色列表失败:', error)
+  }
+}
+
 onMounted(() => {
   fetchData()
+  fetchAllRoles()
 })
 </script>
 

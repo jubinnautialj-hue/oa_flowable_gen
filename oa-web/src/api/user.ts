@@ -5,6 +5,20 @@ export interface LoginData {
   password: string
 }
 
+export interface User {
+  id?: number
+  username: string
+  password?: string
+  nickname: string
+  avatar?: string
+  email?: string
+  phone?: string
+  status: number
+  roleIds?: number[]
+  createTime?: string
+  updateTime?: string
+}
+
 export function login(data: LoginData) {
   return request({
     url: '/api/user/auth/login',
@@ -76,7 +90,7 @@ export function getUserById(id: number) {
   })
 }
 
-export function addUser(data: any) {
+export function addUser(data: User) {
   return request({
     url: '/api/user/user',
     method: 'post',
@@ -84,7 +98,7 @@ export function addUser(data: any) {
   })
 }
 
-export function updateUser(data: any) {
+export function updateUser(data: User) {
   return request({
     url: '/api/user/user',
     method: 'put',

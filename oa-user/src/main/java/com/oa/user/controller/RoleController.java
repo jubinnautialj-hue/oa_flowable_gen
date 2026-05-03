@@ -71,4 +71,18 @@ public class RoleController {
         roleService.updateStatus(id, status);
         return Result.success();
     }
+
+    @Operation(summary = "获取角色菜单ID列表")
+    @GetMapping("/menu-ids/{roleId}")
+    public Result<List<Long>> getRoleMenuIds(@PathVariable(name = "roleId") Long roleId) {
+        List<Long> menuIds = roleService.getRoleMenuIds(roleId);
+        return Result.success(menuIds);
+    }
+
+    @Operation(summary = "保存角色菜单权限")
+    @PostMapping("/menus/{roleId}")
+    public Result<Void> saveRoleMenus(@PathVariable(name = "roleId") Long roleId, @RequestBody List<Long> menuIds) {
+        roleService.saveRoleMenus(roleId, menuIds);
+        return Result.success();
+    }
 }

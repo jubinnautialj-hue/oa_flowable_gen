@@ -114,8 +114,10 @@ import {
   updateRole, 
   deleteRole, 
   updateRoleStatus,
-  getAllRoles
+  getRoleMenuIds,
+  saveRoleMenus
 } from '@/api/role'
+import { getMenuTree } from '@/api/menu'
 
 interface Role {
   id?: number
@@ -308,47 +310,36 @@ const handleStatusChange = async (row: Role) => {
 const handlePermission = async (row: Role) => {
   currentRole.value = row
   checkedMenuIds.value = []
+  menuTree.value = []
   
   try {
-    const allMenusRes = await getAllRoles()
-    menuTree.value = [
-      {
-        id: 1,
-        menuName: '系统管理',
-        children: [
-          { id: 101, menuName: '用户管理' },
-          { id: 102, menuName: '角色管理' },
-          { id: 103, menuName: '菜单管理' }
-        ]
-      },
-      {
-        id: 2,
-        menuName: '流程管理',
-        children: [
-          { id: 201, menuName: '流程定义' },
-          { id: 202, menuName: '流程实例' },
-          { id: 203, menuName: '待办任务' }
-        ]
-      },
-      {
-        id: 3,
-        menuName: '工作台',
-        children: [
-          { id: 301, menuName: '我的流程' },
-          { id: 302, menuName: '已办任务' }
-        ]
-      }
-    ]
+    const menuRes = await getMenuTree()
+    menuTree.value = menuRes.data || []
+    
+    if (row.id) {
+      const menuIdsRes = await getRoleMenuIds(row.id)
+      checkedMenuIds.value = menuIdsRes.data || []
+    }
   } catch (error) {
-    console.error('获取菜单失败:', error)
+    console.error('获取菜单或角色权限失败:', error)
   }
   
   permissionDialogVisible.value = true
 }
 
 const handlePermissionSubmit = async () => {
+  if (!currentRole.value || !currentRole.value.id) {
+    ElMessage.error('角色信息不存在')
+    return
+  }
+  
   submitLoading.value = true
   try {
+    const checkedKeys = treeRef.value?.getCheckedKeys() || []
+    const halfCheckedKeys = treeRef.value?.getHalfCheckedKeys() || []
+    const allMenuIds = [...checkedKeys, ...halfCheckedKeys]
+    
+    await saveRoleMenus(currentRole.value.id, allMenuIds)
     ElMessage.success('权限分配成功')
     permissionDialogVisible.value = false
   } catch (error) {
