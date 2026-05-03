@@ -90,4 +90,18 @@ public class TaskController {
         flowableTaskService.transfer(id, userId, assignee);
         return Result.success();
     }
+
+    @Operation(summary = "获取已办任务")
+    @GetMapping("/done")
+    public Result<Map<String, Object>> getDoneTasks(
+            @RequestHeader("X-User-Id") String userId,
+            @RequestParam(required = false, name = "pageNum") Integer pageNum,
+            @RequestParam(required = false, name = "pageSize") Integer pageSize) {
+        List<Map<String, Object>> list = flowableTaskService.getDoneTasks(userId, pageNum, pageSize);
+        long total = flowableTaskService.countDoneTasks(userId);
+        Map<String, Object> result = new HashMap<>();
+        result.put("list", list);
+        result.put("total", total);
+        return Result.success(result);
+    }
 }

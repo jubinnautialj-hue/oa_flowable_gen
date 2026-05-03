@@ -53,3 +53,11 @@ export function transferTask(id: string, assignee: string) {
     params: { assignee }
   })
 }
+
+export function getDoneTasks(params?: { pageNum?: number; pageSize?: number }) {
+  return request({
+    url: '/api/process/task/done',
+    method: 'get',
+    params
+  })
+}

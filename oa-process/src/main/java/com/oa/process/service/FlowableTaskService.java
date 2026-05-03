@@ -2,9 +2,12 @@ package com.oa.process.service;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.flowable.engine.HistoryService;
 import org.flowable.engine.TaskService;
 import org.flowable.task.api.Task;
 import org.flowable.task.api.TaskQuery;
+import org.flowable.task.api.history.HistoricTaskInstance;
+import org.flowable.task.api.history.HistoricTaskInstanceQuery;
 import org.springframework.stereotype.Service;
 
 import java.util.HashMap;
@@ -18,6 +21,7 @@ import java.util.stream.Collectors;
 public class FlowableTaskService {
 
     private final TaskService taskService;
+    private final HistoryService historyService;
 
     public List<Map<String, Object>> getTodoTasks(String assignee, Integer pageNum, Integer pageSize) {
         TaskQuery query = taskService.createTaskQuery()
@@ -98,6 +102,53 @@ public class FlowableTaskService {
         return taskService.createTaskQuery()
                 .taskCandidateUser(candidateUser)
                 .count();
+    }
+
+    public List<Map<String, Object>> getDoneTasks(String assignee, Integer pageNum, Integer pageSize) {
+        HistoricTaskInstanceQuery query = historyService.createHistoricTaskInstanceQuery()
+                .taskAssignee(assignee)
+                .finished()
+                .orderByHistoricTaskInstanceEndTime().desc();
+
+        List<HistoricTaskInstance> tasks;
+        if (pageNum != null && pageSize != null) {
+            int firstResult = (pageNum - 1) * pageSize;
+            tasks = query.listPage(firstResult, pageSize);
+        } else {
+            tasks = query.list();
+        }
+
+        return tasks.stream()
+                .map(this::convertHistoricTaskToMap)
+                .collect(Collectors.toList());
+    }
+
+    public long countDoneTasks(String assignee) {
+        return historyService.createHistoricTaskInstanceQuery()
+                .taskAssignee(assignee)
+                .finished()
+                .count();
+    }
+
+    private Map<String, Object> convertHistoricTaskToMap(HistoricTaskInstance task) {
+        Map<String, Object> map = new HashMap<>();
+        map.put("id", task.getId());
+        map.put("name", task.getName());
+        map.put("description", task.getDescription());
+        map.put("assignee", task.getAssignee());
+        map.put("owner", task.getOwner());
+        map.put("createTime", task.getCreateTime());
+        map.put("dueDate", task.getDueDate());
+        map.put("endTime", task.getEndTime());
+        map.put("completeTime", task.getEndTime());
+        map.put("priority", task.getPriority());
+        map.put("processDefinitionId", task.getProcessDefinitionId());
+        map.put("processInstanceId", task.getProcessInstanceId());
+        map.put("category", task.getCategory());
+        map.put("formKey", task.getFormKey());
+        map.put("deleteReason", task.getDeleteReason());
+        map.put("durationInMillis", task.getDurationInMillis());
+        return map;
     }
 
     private Map<String, Object> convertToMap(Task task) {

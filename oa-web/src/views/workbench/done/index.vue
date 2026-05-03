@@ -48,7 +48,7 @@
 
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
-import { getTodoTasks } from '@/api/task'
+import { getDoneTasks } from '@/api/task'
 
 interface DoneTask {
   id: string
@@ -75,29 +75,24 @@ const currentTask = ref<DoneTask | null>(null)
 const fetchData = async () => {
   loading.value = true
   try {
-    const res = await getTodoTasks({
+    const res = await getDoneTasks({
       pageNum: pagination.pageNum,
       pageSize: pagination.pageSize
     })
     const list = res.data?.list || []
-    tableData.value = list
-      .filter((item: any) => item.endTime || item.completeTime)
-      .map((item: any) => ({
-        id: item.id,
-        name: item.name,
-        processDefinitionName: item.processDefinitionName || '未知',
-        assignee: item.assignee || '-',
-        createTime: item.createTime,
-        completeTime: item.endTime || item.completeTime || item.dueTime || '-'
-      }))
+    tableData.value = list.map((item: any) => ({
+      id: item.id,
+      name: item.name,
+      processDefinitionName: item.processDefinitionName || '未知',
+      assignee: item.assignee || '-',
+      createTime: item.createTime,
+      completeTime: item.completeTime || item.endTime || '-'
+    }))
     pagination.total = res.data?.total || 0
   } catch (error) {
     console.error('获取已办任务列表失败:', error)
-    tableData.value = [
-      { id: 'task-004', name: '发起申请', processDefinitionName: '请假流程', assignee: 'admin', createTime: '2024-01-15 09:00:00', completeTime: '2024-01-15 09:00:00' },
-      { id: 'task-005', name: '发起申请', processDefinitionName: '报销流程', assignee: 'manager', createTime: '2024-01-14 14:30:00', completeTime: '2024-01-14 14:30:00' }
-    ]
-    pagination.total = 2
+    tableData.value = []
+    pagination.total = 0
   } finally {
     loading.value = false
   }
