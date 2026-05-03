@@ -31,28 +31,69 @@ interface UserState {
   dynamicRoutes: RouteRecordRaw[]
 }
 
+const normalizeKey = (key: string): string => {
+  let normalized = key
+  if (normalized.startsWith('@/')) {
+    normalized = normalized.substring(2)
+  } else if (normalized.startsWith('/src/')) {
+    normalized = normalized.substring(5)
+  } else if (normalized.startsWith('src/')) {
+    normalized = normalized.substring(4)
+  }
+  if (normalized.startsWith('views/')) {
+    normalized = normalized.substring(6)
+  }
+  if (normalized.endsWith('.vue')) {
+    normalized = normalized.slice(0, -4)
+  }
+  if (normalized.endsWith('/index')) {
+    normalized = normalized.slice(0, -6)
+  }
+  return normalized
+}
+
+const normalizePath = (path: string): string => {
+  let normalized = path
+  if (normalized.startsWith('/')) {
+    normalized = normalized.substring(1)
+  }
+  if (normalized.endsWith('/index')) {
+    normalized = normalized.slice(0, -6)
+  }
+  return normalized
+}
+
 const getComponent = (componentPath: string) => {
   if (!componentPath) {
     return () => import('@/views/error/404.vue')
   }
   
-  let path = componentPath
-  if (path.startsWith('/')) {
-    path = path.substring(1)
-  }
+  const targetPath = normalizePath(componentPath)
+  const keys = Object.keys(modules)
   
-  const possiblePaths = [
-    `/src/views/${path}.vue`,
-    `/src/views/${path}/index.vue`
-  ]
-  
-  for (const p of possiblePaths) {
-    if (modules[p]) {
-      return modules[p]
+  for (const key of keys) {
+    const normalizedKey = normalizeKey(key)
+    if (normalizedKey === targetPath) {
+      console.log(`Component found: ${componentPath} -> ${key}`)
+      return modules[key]
     }
   }
   
-  console.warn(`Component not found: ${componentPath}, tried paths:`, possiblePaths)
+  const searchPath = targetPath.endsWith('/index') ? targetPath : `${targetPath}/index`
+  const searchPathWithoutIndex = targetPath.endsWith('/index') ? targetPath.slice(0, -6) : targetPath
+  
+  for (const key of keys) {
+    if (key.includes(searchPath) || key.includes(searchPathWithoutIndex)) {
+      if (key.endsWith('.vue')) {
+        console.log(`Component found (fallback): ${componentPath} -> ${key}`)
+        return modules[key]
+      }
+    }
+  }
+  
+  console.warn(`Component not found: ${componentPath}`)
+  console.warn('Target path:', targetPath)
+  console.warn('Available modules:', keys)
   return () => import('@/views/error/404.vue')
 }
 
